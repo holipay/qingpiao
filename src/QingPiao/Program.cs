@@ -260,9 +260,19 @@ public class Program
             }
             else
             {
-                var defaultDbPath = Path.Combine(AppContext.BaseDirectory, "companies.db");
-                var defaultJsonPath = Path.Combine(AppContext.BaseDirectory, "companies.json");
-                var defaultCsvPath = Path.Combine(AppContext.BaseDirectory, "companies.csv");
+                // 数据文件存放在 data 子目录，避免与运行时文件混杂
+                var dataDir = Path.Combine(AppContext.BaseDirectory, "data");
+                if (!Directory.Exists(dataDir))
+                    Directory.CreateDirectory(dataDir);
+
+                var defaultDbPath = Path.Combine(dataDir, "companies.db");
+                var defaultJsonPath = Path.Combine(dataDir, "companies.json");
+                var defaultCsvPath = Path.Combine(dataDir, "companies.csv");
+
+                // 兼容旧路径：如果 data 目录下没有，但旧路径有，迁移过来
+                var oldDbPath = Path.Combine(AppContext.BaseDirectory, "companies.db");
+                var oldJsonPath = Path.Combine(AppContext.BaseDirectory, "companies.json");
+                var oldCsvPath = Path.Combine(AppContext.BaseDirectory, "companies.csv");
 
                 if (File.Exists(defaultDbPath))
                     companyLib = new CompanyLibrary(defaultDbPath);
@@ -274,6 +284,22 @@ public class Program
                 else if (File.Exists(defaultCsvPath))
                 {
                     CompanyLibrary.MigrateFromCsv(defaultCsvPath, defaultDbPath);
+                    companyLib = new CompanyLibrary(defaultDbPath);
+                }
+                else if (File.Exists(oldDbPath))
+                {
+                    // 迁移旧数据库到 data 目录
+                    File.Move(oldDbPath, defaultDbPath);
+                    companyLib = new CompanyLibrary(defaultDbPath);
+                }
+                else if (File.Exists(oldJsonPath))
+                {
+                    CompanyLibrary.MigrateFromJson(oldJsonPath, defaultDbPath);
+                    companyLib = new CompanyLibrary(defaultDbPath);
+                }
+                else if (File.Exists(oldCsvPath))
+                {
+                    CompanyLibrary.MigrateFromCsv(oldCsvPath, defaultDbPath);
                     companyLib = new CompanyLibrary(defaultDbPath);
                 }
                 else
