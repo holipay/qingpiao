@@ -156,7 +156,7 @@ dotnet run -- <参数>
 dotnet publish -c Release -r win-x64 --self-contained
 
 # 产物位置
-# src\QingPiao\bin\Release\net10.0\win-x64\publish\
+# src\QingPiao\bin\Release\net10.0-windows\win-x64\publish\
 ```
 
 ---
