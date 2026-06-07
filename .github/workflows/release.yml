@@ -1,12 +1,13 @@
 name: Release
 
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 jobs:
   release:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -14,6 +15,7 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+          include-prerelease: true
 
       - name: Publish
         run: dotnet publish src/QingPiao/QingPiao.csproj -c Release -r win-x64 --self-contained -o publish
@@ -25,3 +27,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: qingpiao-win-x64.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
